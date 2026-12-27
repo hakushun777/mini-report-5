@@ -1,0 +1,25 @@
+name: API docs
+on: [push, pull_request]
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pdoc and interrogate
+        run: pip install pdoc==16.0.0 interrogate==1.7.0
+      - name: Check that every function is documented
+        run: interrogate -vv --ignore-init-module --fail-under 100 src
+      - name: Generate API documents
+        run: PYTHONPATH=src pdoc calc.core -o api-docs
+      - name: Upload API documents
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-docs
+          path: api-docs/
